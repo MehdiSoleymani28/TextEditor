@@ -65,31 +65,11 @@ import type { TextDirection, CalloutType } from '@/types/editor'
 import { uploadImage, validateImageFile } from '@/services/upload'
 import { toast } from 'sonner'
 import { useCallback, useRef, useState } from 'react'
+import ColorPicker from './ColorPicker'
 
 interface MainToolbarProps {
   editor: Editor
 }
-
-const colorOptions = [
-  { label: 'مشکی', value: '#000000' },
-  { label: 'خاکستری', value: '#6b7280' },
-  { label: 'قرمز', value: '#ef4444' },
-  { label: 'نارنجی', value: '#f97316' },
-  { label: 'زرد', value: '#eab308' },
-  { label: 'سبز', value: '#22c55e' },
-  { label: 'آبی', value: '#3b82f6' },
-  { label: 'بنفش', value: '#8b5cf6' },
-  { label: 'صورتی', value: '#ec4899' },
-]
-
-const highlightColors = [
-  { label: 'زرد', value: '#fef08a' },
-  { label: 'سبز', value: '#bbf7d0' },
-  { label: 'آبی', value: '#bfdbfe' },
-  { label: 'بنفش', value: '#ddd6fe' },
-  { label: 'صورتی', value: '#fbcfe8' },
-  { label: 'نارنجی', value: '#fed7aa' },
-]
 
 export default function MainToolbar({ editor }: MainToolbarProps) {
   const { direction, setDirection, isFullscreen, setFullscreen, role, charCount, wordCount } = useEditorStore()
@@ -232,58 +212,42 @@ export default function MainToolbar({ editor }: MainToolbarProps) {
         <Sep />
 
         {/* Text Color */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <ColorPicker
+          type="text"
+          currentColor={editor.getAttributes('textStyle').color || undefined}
+          onColorSelect={(color) => editor.chain().focus().setColor(color).run()}
+          onRemoveColor={() => editor.chain().focus().unsetColor().run()}
+          trigger={
             <Button variant="ghost" size="icon" className="h-8 w-8">
-              <Palette className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" dir="rtl" className="w-40">
-            <DropdownMenuLabel className="text-xs">رنگ متن</DropdownMenuLabel>
-            <div className="grid grid-cols-5 gap-1 p-2">
-              {colorOptions.map((c) => (
-                <button
-                  key={c.value}
-                  className="h-6 w-6 rounded-full border border-gray-300 hover:scale-110 transition-transform"
-                  style={{ backgroundColor: c.value }}
-                  title={c.label}
-                  onClick={() => editor.chain().focus().setColor(c.value).run()}
+              <div className="relative">
+                <Palette className="h-4 w-4" />
+                <div
+                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-3 rounded-full"
+                  style={{ backgroundColor: editor.getAttributes('textStyle').color || '#000000' }}
                 />
-              ))}
-            </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => editor.chain().focus().unsetColor().run()}>
-              حذف رنگ
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              </div>
+            </Button>
+          }
+        />
 
         {/* Highlight */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <ColorPicker
+          type="highlight"
+          currentColor={editor.getAttributes('highlight').color || undefined}
+          onColorSelect={(color) => editor.chain().focus().toggleHighlight({ color }).run()}
+          onRemoveColor={() => editor.chain().focus().unsetHighlight().run()}
+          trigger={
             <Button variant="ghost" size="icon" className="h-8 w-8">
-              <Highlighter className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" dir="rtl" className="w-40">
-            <DropdownMenuLabel className="text-xs">رنگ پس‌زمینه</DropdownMenuLabel>
-            <div className="grid grid-cols-5 gap-1 p-2">
-              {highlightColors.map((c) => (
-                <button
-                  key={c.value}
-                  className="h-6 w-6 rounded-full border border-gray-300 hover:scale-110 transition-transform"
-                  style={{ backgroundColor: c.value }}
-                  title={c.label}
-                  onClick={() => editor.chain().focus().toggleHighlight({ color: c.value }).run()}
+              <div className="relative">
+                <Highlighter className="h-4 w-4" />
+                <div
+                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-1 w-3 rounded-full"
+                  style={{ backgroundColor: editor.getAttributes('highlight').color || '#fef08a' }}
                 />
-              ))}
-            </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => editor.chain().focus().unsetHighlight().run()}>
-              حذف هایلایت
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              </div>
+            </Button>
+          }
+        />
 
         <Sep />
 

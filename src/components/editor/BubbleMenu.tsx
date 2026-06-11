@@ -19,19 +19,11 @@ import {
 } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
 import { useCallback, useRef, useState, useEffect } from 'react'
+import ColorPicker from './ColorPicker'
 
 interface BubbleMenuProps {
   editor: Editor
 }
-
-const colorOptions = [
-  '#000000', '#6b7280', '#ef4444', '#f97316',
-  '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899',
-]
-
-const highlightColors = [
-  '#fef08a', '#bbf7d0', '#bfdbfe', '#ddd6fe', '#fbcfe8', '#fed7aa',
-]
 
 export default function BubbleMenu({ editor }: BubbleMenuProps) {
   const linkUrlRef = useRef<HTMLInputElement>(null)
@@ -131,46 +123,42 @@ export default function BubbleMenu({ editor }: BubbleMenuProps) {
       </Button>
 
       {/* Color */}
-      <Popover>
-        <PopoverTrigger asChild>
+      <ColorPicker
+        type="text"
+        currentColor={editor.getAttributes('textStyle').color || undefined}
+        onColorSelect={(color) => editor.chain().focus().setColor(color).run()}
+        onRemoveColor={() => editor.chain().focus().unsetColor().run()}
+        trigger={
           <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Palette className="h-3.5 w-3.5" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-2" dir="rtl" align="start">
-          <div className="grid grid-cols-5 gap-1">
-            {colorOptions.map((c) => (
-              <button
-                key={c}
-                className="h-6 w-6 rounded-full border hover:scale-110 transition-transform"
-                style={{ backgroundColor: c }}
-                onClick={() => editor.chain().focus().setColor(c).run()}
+            <div className="relative">
+              <Palette className="h-3.5 w-3.5" />
+              <div
+                className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-2.5 rounded-full"
+                style={{ backgroundColor: editor.getAttributes('textStyle').color || '#000000' }}
               />
-            ))}
-          </div>
-        </PopoverContent>
-      </Popover>
+            </div>
+          </Button>
+        }
+      />
 
       {/* Highlight */}
-      <Popover>
-        <PopoverTrigger asChild>
+      <ColorPicker
+        type="highlight"
+        currentColor={editor.getAttributes('highlight').color || undefined}
+        onColorSelect={(color) => editor.chain().focus().toggleHighlight({ color }).run()}
+        onRemoveColor={() => editor.chain().focus().unsetHighlight().run()}
+        trigger={
           <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Highlighter className="h-3.5 w-3.5" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-2" dir="rtl" align="start">
-          <div className="grid grid-cols-5 gap-1">
-            {highlightColors.map((c) => (
-              <button
-                key={c}
-                className="h-6 w-6 rounded-full border hover:scale-110 transition-transform"
-                style={{ backgroundColor: c }}
-                onClick={() => editor.chain().focus().toggleHighlight({ color: c }).run()}
+            <div className="relative">
+              <Highlighter className="h-3.5 w-3.5" />
+              <div
+                className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-2.5 rounded-full"
+                style={{ backgroundColor: editor.getAttributes('highlight').color || '#fef08a' }}
               />
-            ))}
-          </div>
-        </PopoverContent>
-      </Popover>
+            </div>
+          </Button>
+        }
+      />
 
       {/* Link */}
       <Popover open={linkOpen} onOpenChange={setLinkOpen}>
