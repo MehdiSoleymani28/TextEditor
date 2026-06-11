@@ -10,6 +10,13 @@ import {
   Highlighter,
   Palette,
   Sparkles,
+  RefreshCw,
+  FileText,
+  Languages,
+  Maximize2,
+  Minimize2,
+  MessageCircle,
+  Settings2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,6 +27,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { useCallback, useRef, useState, useEffect } from 'react'
 import ColorPicker from './ColorPicker'
+import { useEditorStore } from '@/store/editor-store'
+import type { AIAction } from '@/types/editor'
 
 interface BubbleMenuProps {
   editor: Editor
@@ -29,6 +38,7 @@ export default function BubbleMenu({ editor }: BubbleMenuProps) {
   const linkUrlRef = useRef<HTMLInputElement>(null)
   const [linkOpen, setLinkOpen] = useState(false)
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null)
+  const { aiSettings, setAISettingsOpen } = useEditorStore()
 
   useEffect(() => {
     const updatePosition = () => {
@@ -75,10 +85,14 @@ export default function BubbleMenu({ editor }: BubbleMenuProps) {
       const { from, to } = editor.state.selection
       const text = editor.state.doc.textBetween(from, to)
       if (text) {
-        editor.chain().focus().setAIBlock({ action: action as never, originalContent: text }).run()
+        editor
+          .chain()
+          .focus()
+          .setAIBlock({ action: action as AIAction, originalContent: text, provider: aiSettings.provider })
+          .run()
       }
     },
-    [editor]
+    [editor, aiSettings.provider]
   )
 
   if (!position) return null
@@ -189,15 +203,45 @@ export default function BubbleMenu({ editor }: BubbleMenuProps) {
         </PopoverContent>
       </Popover>
 
-      {/* AI */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-7 w-7 text-purple-600"
-        onClick={() => handleAIAction('rewrite')}
-      >
-        <Sparkles className="h-3.5 w-3.5" />
-      </Button>
+      {/* AI Quick Actions */}
+      <div className="border-r border-muted mx-0.5 pr-0.5 flex items-center">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-purple-600"
+          onClick={() => handleAIAction('rewrite')}
+          title="بازنویسی"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-purple-600"
+          onClick={() => handleAIAction('summarize')}
+          title="خلاصه‌سازی"
+        >
+          <FileText className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-purple-600"
+          onClick={() => handleAIAction('translate')}
+          title="ترجمه"
+        >
+          <Languages className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-purple-600"
+          onClick={() => handleAIAction('improve-tone')}
+          title="بهبود لحن"
+        >
+          <MessageCircle className="h-3.5 w-3.5" />
+        </Button>
+      </div>
     </div>
   )
 }

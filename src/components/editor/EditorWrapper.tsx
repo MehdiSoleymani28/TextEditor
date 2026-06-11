@@ -26,6 +26,7 @@ import MainToolbar from './MainToolbar'
 import BubbleMenu from './BubbleMenu'
 import { useEditorStore } from '@/store/editor-store'
 import { sanitizeHtml } from '@/services/sanitizer'
+import AISettingsPanel from './AISettingsPanel'
 
 const lowlight = createLowlight(common)
 
@@ -172,6 +173,7 @@ export default function EditorWrapper({ content }: EditorWrapperProps) {
   }
 
   return (
+    <>
     <div
       className={`flex flex-col bg-background border rounded-lg shadow-sm overflow-hidden ${
         isFullscreen ? 'fixed inset-0 z-[100] rounded-none' : ''
@@ -217,5 +219,9 @@ export default function EditorWrapper({ content }: EditorWrapperProps) {
         </div>
       </div>
     </div>
+
+    {/* AI Settings Dialog */}
+    <AISettingsPanel />
+    </>
   )
 }

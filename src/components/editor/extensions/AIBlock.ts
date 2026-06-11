@@ -20,6 +20,8 @@ interface AIBlockAttrs {
   provider: AIProvider
   status: 'idle' | 'loading' | 'done' | 'error'
   originalContent: string
+  resultContent: string
+  errorMessage: string
 }
 
 export const AIBlock = Node.create<AIBlockOptions>({
@@ -44,8 +46,8 @@ export const AIBlock = Node.create<AIBlockOptions>({
         }),
       },
       provider: {
-        default: 'openai',
-        parseHTML: (element) => element.getAttribute('data-ai-provider') || 'openai',
+        default: 'zai',
+        parseHTML: (element) => element.getAttribute('data-ai-provider') || 'zai',
         renderHTML: (attributes) => ({
           'data-ai-provider': attributes.provider,
         }),
@@ -64,6 +66,20 @@ export const AIBlock = Node.create<AIBlockOptions>({
           'data-original-content': attributes.originalContent,
         }),
       },
+      resultContent: {
+        default: '',
+        parseHTML: (element) => element.getAttribute('data-result-content') || '',
+        renderHTML: (attributes) => ({
+          'data-result-content': attributes.resultContent,
+        }),
+      },
+      errorMessage: {
+        default: '',
+        parseHTML: (element) => element.getAttribute('data-error-message') || '',
+        renderHTML: (attributes) => ({
+          'data-error-message': attributes.errorMessage,
+        }),
+      },
     }
   },
 
@@ -80,7 +96,7 @@ export const AIBlock = Node.create<AIBlockOptions>({
       'div',
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
         'data-type': 'ai-block',
-        class: 'rounded-lg border border-dashed border-purple-400 bg-purple-50 dark:bg-purple-950/20 p-4 my-4',
+        class: 'ai-block',
       }),
       0,
     ]
@@ -95,9 +111,11 @@ export const AIBlock = Node.create<AIBlockOptions>({
             type: 'aiBlock',
             attrs: {
               action: attrs?.action || 'rewrite',
-              provider: attrs?.provider || 'openai',
+              provider: attrs?.provider || 'zai',
               status: 'idle',
               originalContent: attrs?.originalContent || '',
+              resultContent: '',
+              errorMessage: '',
             },
             content: [{ type: 'paragraph' }],
           })

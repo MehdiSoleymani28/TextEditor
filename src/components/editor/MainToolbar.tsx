@@ -56,6 +56,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
   DropdownMenuLabel,
+  DropdownMenuGroup,
 } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Input } from '@/components/ui/input'
@@ -66,6 +67,23 @@ import { uploadImage, validateImageFile } from '@/services/upload'
 import { toast } from 'sonner'
 import { useCallback, useRef, useState } from 'react'
 import ColorPicker from './ColorPicker'
+import { AI_ACTION_LABELS } from '@/types/editor'
+import type { AIAction } from '@/types/editor'
+import {
+  RefreshCw,
+  FileText,
+  Languages,
+  Maximize2,
+  Minimize2,
+  MessageCircle,
+  CheckCircle,
+  Briefcase,
+  Smile,
+  HelpCircle,
+  PenLine,
+  Heading,
+  Settings2,
+} from 'lucide-react'
 
 interface MainToolbarProps {
   editor: Editor
@@ -130,13 +148,34 @@ export default function MainToolbar({ editor }: MainToolbarProps) {
       const { from, to } = editor.state.selection
       const text = editor.state.doc.textBetween(from, to)
       if (text) {
-        editor.chain().focus().setAIBlock({ action: action as never, originalContent: text }).run()
+        editor
+          .chain()
+          .focus()
+          .setAIBlock({ action: action as AIAction, originalContent: text, provider: aiSettings.provider })
+          .run()
       } else {
         toast.error('ابتدا متنی را انتخاب کنید')
       }
     },
-    [editor]
+    [editor, aiSettings.provider]
   )
+
+  const { aiSettings, setAISettingsOpen } = useEditorStore()
+
+  const aiActionIcons: Record<string, React.ReactNode> = {
+    rewrite: <RefreshCw className="h-4 w-4 ml-2" />,
+    summarize: <FileText className="h-4 w-4 ml-2" />,
+    translate: <Languages className="h-4 w-4 ml-2" />,
+    expand: <Maximize2 className="h-4 w-4 ml-2" />,
+    shorten: <Minimize2 className="h-4 w-4 ml-2" />,
+    'improve-tone': <MessageCircle className="h-4 w-4 ml-2" />,
+    'fix-grammar': <CheckCircle className="h-4 w-4 ml-2" />,
+    'make-formal': <Briefcase className="h-4 w-4 ml-2" />,
+    'make-casual': <Smile className="h-4 w-4 ml-2" />,
+    explain: <HelpCircle className="h-4 w-4 ml-2" />,
+    'continue-writing': <PenLine className="h-4 w-4 ml-2" />,
+    'generate-headline': <Heading className="h-4 w-4 ml-2" />,
+  }
 
   return (
     <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
@@ -384,14 +423,34 @@ export default function MainToolbar({ editor }: MainToolbarProps) {
                 <Sparkles className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" dir="rtl">
-              <DropdownMenuLabel className="text-xs">عملیات هوش مصنوعی</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => handleAIAction('rewrite')}>بازنویسی</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleAIAction('summarize')}>خلاصه‌سازی</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleAIAction('translate')}>ترجمه</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleAIAction('expand')}>بسط دادن</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleAIAction('shorten')}>خلاصه‌تر کردن</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleAIAction('improve-tone')}>بهبود لحن</DropdownMenuItem>
+            <DropdownMenuContent align="start" dir="rtl" className="w-56">
+              <DropdownMenuLabel className="text-xs flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" />
+                عملیات هوش مصنوعی
+              </DropdownMenuLabel>
+              <DropdownMenuGroup>
+                {Object.entries(AI_ACTION_LABELS).map(([key, val]) => (
+                  <DropdownMenuItem
+                    key={key}
+                    onClick={() => handleAIAction(key)}
+                    className="flex items-center gap-1"
+                  >
+                    {aiActionIcons[key] || <Sparkles className="h-4 w-4 ml-2" />}
+                    <div className="flex flex-col">
+                      <span>{val.label}</span>
+                      <span className="text-[10px] text-muted-foreground">{val.description}</span>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] text-muted-foreground">
+                مدل: {aiSettings.provider === 'zai' ? 'ZAI (پیش‌فرض)' : aiSettings.model}
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => setAISettingsOpen(true)}>
+                <Settings2 className="h-4 w-4 ml-2" />
+                تنظیمات هوش مصنوعی
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
