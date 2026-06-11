@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      String   @default("author")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  title       String   @default("")
+  content     String   @default("{}")
+  htmlContent String   @default("")
+  status      String   @default("draft")
+  direction   String   @default("rtl")
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  revisions   DocumentRevision[]
+}
+
+model DocumentRevision {
+  id          String   @id @default(cuid())
+  documentId  String
+  content     String
+  htmlContent String   @default("")
+  version     Int
+  status      String   @default("draft")
+  createdAt   DateTime @default(now())
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+}
